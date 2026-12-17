@@ -1,0 +1,48 @@
+name: synthetic-llama
+memory_profile: llama
+
+workload:
+  stage_count: 2
+  layer_count: 2
+  batch_size: 2
+  microbatch_tiers: [1, 2]
+  sequence_length: 128
+  model_dimension: 512
+  attention_heads: 8
+  key_value_heads: 2
+  feed_forward_dimension: 1024
+  vocabulary_size: 8192
+  sharded_parameters_per_block: 5000000
+  replicated_parameters_per_block: 100000
+  max_iteration_time_s: 30
+
+infrastructure:
+  data_centers: [north]
+  tp_degrees: [1]
+  gpus_per_tp:
+    1: 1
+  gpu_types:
+    A100:
+      available_gpus:
+        north: 2
+      memory_per_gpu: 80000000000
+      busy_power_w: 400
+      wait_power_w: 110
+      optimizer_update_s_range: [0.20, 0.35]
+      tp_speedup:
+        1: 1.0
+      timing:
+        forward:
+          intercept_s_range: [0.0002, 0.0004]
+          per_sample_layer_s_range: [0.0010, 0.0014]
+          per_sample_input_boundary_s_range: [0.0003, 0.0005]
+          per_sample_output_boundary_s_range: [0.0003, 0.0005]
+        backward:
+          intercept_s_range: [0.0003, 0.0005]
+          per_sample_layer_s_range: [0.0018, 0.0024]
+          per_sample_input_boundary_s_range: [0.0004, 0.0007]
+          per_sample_output_boundary_s_range: [0.0004, 0.0007]
+
+communication:
+  same_center_delay_s_range: [0.00005, 0.00020]
+  cross_center_delay_s_range: [0.002, 0.010]

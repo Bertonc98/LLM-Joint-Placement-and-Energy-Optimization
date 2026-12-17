@@ -233,3 +233,6 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
+# Generated experiment instances, solver logs, and results
+/experiments/
+

@@ -1,2 +1,7 @@
-def main() -> None:
-    print("Hello from llm-joint-placement-and-energy-optimization!")
+from .cli import main
+
+__all__ = ["main"]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
