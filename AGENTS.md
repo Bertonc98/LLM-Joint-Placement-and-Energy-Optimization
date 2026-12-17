@@ -70,6 +70,9 @@ For substantial changes:
 6. Run pytest, Ruff and Pyright.
 7. Report results and remaining limitations.
 
+When a change alters the project workflow or an established design choice,
+update `README.md` so it continues to describe how the project works.
+
 Do not modify unrelated files.
 Do not overwrite experimental results without approval.
 

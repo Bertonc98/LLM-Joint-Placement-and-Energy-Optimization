@@ -1,11 +1,12 @@
 name: synthetic-llama
 memory_profile: llama
+profile_source: ranges
 
 workload:
-  stage_count: 2
-  layer_count: 2
-  batch_size: 2
-  microbatch_tiers: [1, 2]
+  stage_count: 8
+  layer_count: 8
+  batch_size: 12
+  microbatch_tiers: [1, 2, 4]
   sequence_length: 128
   model_dimension: 512
   attention_heads: 8
@@ -14,23 +15,28 @@ workload:
   vocabulary_size: 8192
   sharded_parameters_per_block: 5000000
   replicated_parameters_per_block: 100000
-  max_iteration_time_s: 30
+  max_iteration_time_s: 500
 
 infrastructure:
-  data_centers: [north]
-  tp_degrees: [1]
+  data_centers: [north, south, east, west]
+  tp_degrees: [1, 2]
   gpus_per_tp:
     1: 1
+    2: 2
   gpu_types:
     A100:
       available_gpus:
-        north: 2
-      memory_per_gpu: 80000000000
+        north: 1
+        south: 2
+        east: 2
+        west: 1
+      memory_per_gpu: 8000000
       busy_power_w: 400
       wait_power_w: 110
       optimizer_update_s_range: [0.20, 0.35]
       tp_speedup:
         1: 1.0
+        2: 1.2
       timing:
         forward:
           intercept_s_range: [0.0002, 0.0004]

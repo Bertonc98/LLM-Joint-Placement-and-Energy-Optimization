@@ -39,8 +39,16 @@ def run_experiment(
     code_revision = _code_revision()
     records: list[dict[str, object]] = []
 
-    for index in range(1, experiment.instance_count + 1):
-        seed = experiment.seed_start + (index - 1) * experiment.seed_step
+    existing = _existing_generated_instances(kind_root)
+    start_index = max((index for index, _ in existing), default=0) + 1
+    next_seed = max(
+        (seed for _, seed in existing),
+        default=experiment.seed_start - experiment.seed_step,
+    ) + experiment.seed_step
+
+    for offset in range(experiment.instance_count):
+        index = start_index + offset
+        seed = next_seed + offset * experiment.seed_step
         instance = generate_instance(kind_values, seed)
         payload = instance.to_dict()
         instance_hash = _hash(payload)
@@ -64,6 +72,23 @@ def run_experiment(
             )
         )
     return records
+
+
+def _existing_generated_instances(kind_root: Path) -> list[tuple[int, int]]:
+    instances_root = kind_root / "instances"
+    found: list[tuple[int, int]] = []
+    if not instances_root.exists():
+        return found
+    for descriptor_path in instances_root.glob("instance-*/descriptor.json"):
+        try:
+            descriptor = json.loads(descriptor_path.read_text(encoding="utf-8"))
+            index = descriptor.get("generation_index")
+            seed = descriptor.get("seed")
+            if type(index) is int and index > 0 and type(seed) is int:
+                found.append((index, seed))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return found
 
 
 def run_instance_file(

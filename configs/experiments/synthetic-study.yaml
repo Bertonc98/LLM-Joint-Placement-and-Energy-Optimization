@@ -1,6 +1,6 @@
 name: synthetic-llama-study
 experiment_kind: ../experiment-kinds/synthetic-llama.yaml
-instance_count: 3
+instance_count: 1
 seed_policy:
   start: 41000
   step: 1

@@ -2,6 +2,9 @@ import time
 
 import gurobipy as gp
 from gurobipy import GRB
+import sys
+import os
+import shutil
 
 
 def cb(model, where):
@@ -24,6 +27,29 @@ def cb(model, where):
 
 
 if __name__ == "__main__":
+
+    print("=== Python ===")
+    print("Executable:", sys.executable)
+
+    print("\n=== Gurobi Python package ===")
+    print("Version:", gp.gurobi.version())
+    print("Location:", gp.__file__)
+
+    print("\n=== Gurobi executable ===")
+    print("gurobi_cl:", shutil.which("gurobi_cl"))
+
+    print("\n=== Environment ===")
+    for key in ["GUROBI_HOME", "GRB_LICENSE_FILE"]:
+        print(f"{key}: {os.environ.get(key)}")
+
+    print("\n=== License test ===")
+    try:
+        with gp.Env() as env:
+            print("Gurobi environment initialized successfully")
+            with gp.Model("diagnostic", env=env) as model:
+                model.optimize()
+    except gp.GurobiError as e:
+        print("Gurobi error:", e)
     m = gp.Model("TEST_MODEL")
 
     n = 1000
